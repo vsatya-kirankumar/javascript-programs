@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Change background colors</title>
+    <script type="text/javascript"></script>
+    <script type="text/javascript">
+      
+      document.addEventListener("DOMContentLoaded", () => {
+        //console.log(document.body);
+        document.body.style.background = "yellow";
+        const LIMIT = 5;
+        let skip = 0;
+
+        const API_URL = "https://dummyjson.com/posts";
+        const container = document.getElementById("container");
+        async function fetchData() {
+          const url = `${API_URL}?limit=${LIMIT}&skip=${skip}`;
+          if (skip === 30) {
+            clearInterval(intervalId);
+            return;
+          }
+          const response = await fetch(url);
+          const data = await response.json();
+          
+          if (!data.posts.length) {
+            clearInterval(intervalId);
+            return;
+          }
+
+          data?.posts?.forEach((post) => {
+            const postDiv = document.createElement("div",{});
+            postDiv.innerHTML = `<h3>${post.title}</h3>
+                                <p>${post.body}</p>`;
+            container.appendChild(postDiv);
+          });
+
+          skip += LIMIT;
+        }
+        const myCollection = document.getElementsByTagName("div");
+        console.log(myCollection);
+
+        fetchData();
+
+        const intervalId = setInterval(fetchData, 5000);
+      });
+    </script>
+  </head>
+  <body>
+    <div id="container"></div>
+  </body>
+</html>
